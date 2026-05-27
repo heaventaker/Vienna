@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>게시글 — FreelanceHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FreelanceHub</a>
+      <ul class="nav-links">
+        <li><a href="/community" class="active">커뮤니티</a></li>
+        <li><a href="/projects">프로젝트</a></li>
+        <li><a href="/freelancers">프리랜서 찾기</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="#" class="nav-signin">로그인</a>
+        <a href="/community/write" class="btn-primary">글 작성하기</a>
+      </div>
+      <button class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav">
+    <a href="/community">커뮤니티</a>
+    <a href="/projects">프로젝트</a>
+    <a href="/freelancers">프리랜서 찾기</a>
+    <div class="mobile-nav-actions">
+      <a href="#" class="btn-ghost" style="justify-content:center">로그인</a>
+      <a href="/community/write" class="btn-primary" style="justify-content:center">글 작성하기</a>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top: var(--sp-xxxl); padding-bottom: var(--sp-band);">
+    <a href="/community" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 12H5M5 12l7 7M5 12l7-7"/>
+      </svg>
+      커뮤니티로 돌아가기
+    </a>
+
+    <!-- Post Detail (populated by JS) -->
+    <div id="postDetail">
+      <div class="loading-state">게시글을 불러오는 중...</div>
+    </div>
+
+    <!-- Comments Section (populated by JS) -->
+    <div id="commentsSection" style="display:none; margin-top: var(--sp-xxl);">
+      <div class="comments-header">
+        <h3>댓글</h3>
+        <span id="commentCount"></span>
+      </div>
+      <div id="commentList"></div>
+
+      <!-- Add Comment Form -->
+      <div class="comment-form-wrap">
+        <h4>댓글 작성</h4>
+        <form class="comment-form" id="commentForm">
+          <input type="text" id="commentAuthor" placeholder="이름" maxlength="20" required>
+          <textarea id="commentContent" placeholder="댓글을 작성해주세요..." maxlength="1000" required></textarea>
+          <div id="commentMessage" class="form-message"></div>
+          <div>
+            <button type="submit" class="btn-primary">댓글 등록</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <span class="footer-brand-name">FreelanceHub</span>
+        <p class="footer-brand-desc">프리랜서의, 프리랜서에 의한, 프리랜서를 위한 커뮤니티</p>
+      </div>
+      <div class="footer-col"><h4>서비스</h4><ul><li><a href="/community">커뮤니티</a></li><li><a href="/projects">프로젝트</a></li><li><a href="/freelancers">프리랜서 찾기</a></li></ul></div>
+      <div class="footer-col"><h4>회사</h4><ul><li><a href="#">소개</a></li><li><a href="#">블로그</a></li><li><a href="#">채용</a></li></ul></div>
+      <div class="footer-col"><h4>지원</h4><ul><li><a href="#">도움말</a></li><li><a href="#">이용약관</a></li><li><a href="#">개인정보처리방침</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copyright">© 2026 FreelanceHub. All rights reserved.</span>
+      <div class="footer-status"><span class="status-dot"></span><span>모든 서비스 정상</span></div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/community-post.js"></script>
+</body>
+</html>

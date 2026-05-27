@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>프로젝트 — FreelanceHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FreelanceHub</a>
+      <ul class="nav-links">
+        <li><a href="/community">커뮤니티</a></li>
+        <li><a href="/projects" class="active">프로젝트</a></li>
+        <li><a href="/freelancers">프리랜서 찾기</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="#" class="nav-signin">로그인</a>
+        <a href="#" class="btn-primary">가입하기</a>
+      </div>
+      <button class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobileNav">
+    <a href="/community">커뮤니티</a>
+    <a href="/projects">프로젝트</a>
+    <a href="/freelancers">프리랜서 찾기</a>
+    <div class="mobile-nav-actions">
+      <a href="#" class="btn-ghost" style="justify-content:center">로그인</a>
+      <a href="#" class="btn-primary" style="justify-content:center">가입하기</a>
+    </div>
+  </div>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <h1 class="display-lg">프로젝트</h1>
+      <p>클라이언트가 올린 프로젝트에 지원하거나, 나의 프로젝트를 올려 적합한 프리랜서를 찾아보세요.</p>
+    </div>
+  </div>
+
+  <div class="container" style="padding-bottom: var(--sp-band);">
+    <!-- Filter Row -->
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: var(--sp-xxxl); flex-wrap:wrap; gap: var(--sp-md);">
+      <div class="sub-nav-pills" style="margin-bottom:0;">
+        <button class="sub-nav-pill active">전체</button>
+        <button class="sub-nav-pill">개발</button>
+        <button class="sub-nav-pill">디자인</button>
+        <button class="sub-nav-pill">마케팅</button>
+        <button class="sub-nav-pill">번역 & 글쓰기</button>
+        <button class="sub-nav-pill">영상 & 사진</button>
+      </div>
+      <a href="#" class="btn-primary">프로젝트 올리기</a>
+    </div>
+
+    <!-- Project Grid -->
+    <div class="project-grid">
+
+      <div class="project-card">
+        <div class="project-category">개발</div>
+        <div class="project-title">쇼핑몰 Next.js 마이그레이션 및 성능 최적화</div>
+        <p class="project-desc">기존 React 기반 쇼핑몰을 Next.js App Router로 전환하고, Core Web Vitals 지표를 개선해 주실 시니어 개발자를 찾고 있습니다.</p>
+        <div class="project-skills">
+          <span class="skill-chip">Next.js</span>
+          <span class="skill-chip">TypeScript</span>
+          <span class="skill-chip">Vercel</span>
+        </div>
+        <div class="project-footer">
+          <span class="project-budget">300~500만원</span>
+          <span class="project-deadline">마감 6/15</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-category">디자인</div>
+        <div class="project-title">SaaS 대시보드 UI/UX 리디자인</div>
+        <p class="project-desc">B2B SaaS 제품의 어드민 대시보드를 리디자인합니다. Figma 컴포넌트 라이브러리 제작 포함. 사용성 개선 경험이 있으신 분 우대.</p>
+        <div class="project-skills">
+          <span class="skill-chip">Figma</span>
+          <span class="skill-chip">UI/UX</span>
+          <span class="skill-chip">SaaS</span>
+        </div>
+        <div class="project-footer">
+          <span class="project-budget">200~350만원</span>
+          <span class="project-deadline">마감 6/20</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-category">마케팅</div>
+        <div class="project-title">스타트업 콘텐츠 마케팅 전략 수립 및 실행</div>
+        <p class="project-desc">시드 투자를 받은 B2C 스타트업의 SNS 채널 운영 및 퍼포먼스 마케팅을 담당해 주실 분을 찾습니다. 3개월 이상 장기 계약 우대.</p>
+        <div class="project-skills">
+          <span class="skill-chip">Instagram</span>
+          <span class="skill-chip">퍼포먼스 광고</span>
+          <span class="skill-chip">콘텐츠</span>
+        </div>
+        <div class="project-footer">
+          <span class="project-budget">월 150만원</span>
+          <span class="project-deadline">마감 6/10</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-category">개발</div>
+        <div class="project-title">Python FastAPI 백엔드 API 개발</div>
+        <p class="project-desc">AI 서비스의 REST API 서버를 구축합니다. PostgreSQL, Redis, Docker 환경. OpenAI API 연동 경험자 우대.</p>
+        <div class="project-skills">
+          <span class="skill-chip">Python</span>
+          <span class="skill-chip">FastAPI</span>
+          <span class="skill-chip">PostgreSQL</span>
+        </div>
+        <div class="project-footer">
+          <span class="project-budget">400~600만원</span>
+          <span class="project-deadline">마감 6/30</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-category">영상 & 사진</div>
+        <div class="project-title">브랜드 제품 촬영 및 영상 편집</div>
+        <p class="project-desc">뷰티 브랜드 신제품 런칭을 위한 제품 사진 및 15초 숏폼 영상 제작. 스튜디오 촬영 장비 보유 필수.</p>
+        <div class="project-skills">
+          <span class="skill-chip">제품 촬영</span>
+          <span class="skill-chip">영상 편집</span>
+          <span class="skill-chip">After Effects</span>
+        </div>
+        <div class="project-footer">
+          <span class="project-budget">80~120만원</span>
+          <span class="project-deadline">마감 6/8</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-category">번역 & 글쓰기</div>
+        <div class="project-title">기술 블로그 영→한 번역 (월정기 계약)</div>
+        <p class="project-desc">해외 개발 블로그 아티클 월 8편 번역. 개발 지식 있는 번역가 선호. 편당 2,000~4,000 영단어 분량.</p>
+        <div class="project-skills">
+          <span class="skill-chip">영→한 번역</span>
+          <span class="skill-chip">기술 문서</span>
+          <span class="skill-chip">IT</span>
+        </div>
+        <div class="project-footer">
+          <span class="project-budget">월 80만원</span>
+          <span class="project-deadline">상시 모집</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Load More -->
+    <div style="text-align:center; margin-top: var(--sp-xxxl);">
+      <button class="btn-ghost">더 보기</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <span class="footer-brand-name">FreelanceHub</span>
+        <p class="footer-brand-desc">프리랜서의, 프리랜서에 의한, 프리랜서를 위한 커뮤니티</p>
+      </div>
+      <div class="footer-col">
+        <h4>서비스</h4>
+        <ul>
+          <li><a href="/community">커뮤니티</a></li>
+          <li><a href="/projects">프로젝트</a></li>
+          <li><a href="/freelancers">프리랜서 찾기</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>회사</h4>
+        <ul>
+          <li><a href="#">소개</a></li>
+          <li><a href="#">블로그</a></li>
+          <li><a href="#">채용</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>지원</h4>
+        <ul>
+          <li><a href="#">도움말</a></li>
+          <li><a href="#">이용약관</a></li>
+          <li><a href="#">개인정보처리방침</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copyright">© 2026 FreelanceHub. All rights reserved.</span>
+      <div class="footer-status">
+        <span class="status-dot"></span>
+        <span>모든 서비스 정상</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>커뮤니티 — FreelanceHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FreelanceHub</a>
+      <ul class="nav-links">
+        <li><a href="/community" class="active">커뮤니티</a></li>
+        <li><a href="/projects">프로젝트</a></li>
+        <li><a href="/freelancers">프리랜서 찾기</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="#" class="nav-signin">로그인</a>
+        <a href="/community/write" class="btn-primary">글 작성하기</a>
+      </div>
+      <button class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav">
+    <a href="/community">커뮤니티</a>
+    <a href="/projects">프로젝트</a>
+    <a href="/freelancers">프리랜서 찾기</a>
+    <div class="mobile-nav-actions">
+      <a href="#" class="btn-ghost" style="justify-content:center">로그인</a>
+      <a href="/community/write" class="btn-primary" style="justify-content:center">글 작성하기</a>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <div class="container">
+      <h1 class="display-lg">커뮤니티</h1>
+      <p>프리랜서들이 경험을 나누고, 질문하고, 함께 성장하는 공간입니다.</p>
+      <div class="search-bar" style="max-width:480px; margin-top: var(--sp-xl);">
+        <input type="text" id="searchInput" placeholder="게시글 검색...">
+        <svg class="search-bar-icon" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-bottom: var(--sp-band);">
+    <!-- Category Pills -->
+    <div class="sub-nav-pills" id="categoryPills">
+      <button class="sub-nav-pill active" data-category="전체">전체</button>
+      <button class="sub-nav-pill" data-category="질문 & 답변">질문 &amp; 답변</button>
+      <button class="sub-nav-pill" data-category="경험 공유">경험 공유</button>
+      <button class="sub-nav-pill" data-category="계약 & 법률">계약 &amp; 법률</button>
+      <button class="sub-nav-pill" data-category="수익 관리">수익 관리</button>
+      <button class="sub-nav-pill" data-category="도구 & 생산성">도구 &amp; 생산성</button>
+    </div>
+
+    <div class="community-layout">
+      <!-- Post List -->
+      <div>
+        <div id="postList" class="post-list">
+          <div class="loading-state">게시글을 불러오는 중...</div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="community-sidebar">
+        <div class="sidebar-card">
+          <h3>커뮤니티 현황</h3>
+          <div class="sidebar-stat">
+            <span class="sidebar-stat-label">전체 회원</span>
+            <span class="sidebar-stat-value">4,821명</span>
+          </div>
+          <div class="sidebar-stat">
+            <span class="sidebar-stat-label">오늘 게시글</span>
+            <span class="sidebar-stat-value" id="todayCount">—</span>
+          </div>
+          <div class="sidebar-stat">
+            <span class="sidebar-stat-label">전체 게시글</span>
+            <span class="sidebar-stat-value" id="totalCount">—</span>
+          </div>
+        </div>
+        <div class="sidebar-card">
+          <h3>인기 태그</h3>
+          <div class="sidebar-tag-list">
+            <button class="sub-nav-pill" onclick="setSearch('계약')">계약</button>
+            <button class="sub-nav-pill" onclick="setSearch('세금')">세금</button>
+            <button class="sub-nav-pill" onclick="setSearch('단가')">단가</button>
+            <button class="sub-nav-pill" onclick="setSearch('포트폴리오')">포트폴리오</button>
+            <button class="sub-nav-pill" onclick="setSearch('자동화')">자동화</button>
+            <button class="sub-nav-pill" onclick="setSearch('법률')">법률</button>
+          </div>
+        </div>
+        <a href="/community/write" class="btn-primary" style="justify-content:center; width:100%;">글 작성하기</a>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <span class="footer-brand-name">FreelanceHub</span>
+        <p class="footer-brand-desc">프리랜서의, 프리랜서에 의한, 프리랜서를 위한 커뮤니티</p>
+      </div>
+      <div class="footer-col"><h4>서비스</h4><ul><li><a href="/community">커뮤니티</a></li><li><a href="/projects">프로젝트</a></li><li><a href="/freelancers">프리랜서 찾기</a></li></ul></div>
+      <div class="footer-col"><h4>회사</h4><ul><li><a href="#">소개</a></li><li><a href="#">블로그</a></li><li><a href="#">채용</a></li></ul></div>
+      <div class="footer-col"><h4>지원</h4><ul><li><a href="#">도움말</a></li><li><a href="#">이용약관</a></li><li><a href="#">개인정보처리방침</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copyright">© 2026 FreelanceHub. All rights reserved.</span>
+      <div class="footer-status"><span class="status-dot"></span><span>모든 서비스 정상</span></div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/community.js"></script>
+</body>
+</html>
