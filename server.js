@@ -285,6 +285,7 @@ app.get('/community/write', (req, res) => res.sendFile(path.join(__dirname, 'pub
 app.get('/community/post', (req, res) => res.sendFile(path.join(__dirname, 'public', 'community-post.html')));
 app.get('/projects', (req, res) => res.sendFile(path.join(__dirname, 'public', 'projects.html')));
 app.get('/freelancers', (req, res) => res.sendFile(path.join(__dirname, 'public', 'freelancers.html')));
+app.get('/vienna-zone', (req, res) => res.sendFile(path.join(__dirname, 'public', 'vienna-zone.html')));
 
 if (require.main === module) {
   app.listen(PORT, () => {

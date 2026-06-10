@@ -1,0 +1,107 @@
+===================================================
+  FreelanceHub — 프리랜서 커뮤니티 웹사이트 진행상황
+  최종 업데이트: 2026-05-28
+===================================================
+
+[ 프로젝트 개요 ]
+- 목적 : 동국대 3-1 스타트업과 진로 기말 발표용 웹사이트
+- 주제 : 프리랜서를 위한 커뮤니티 플랫폼 (FreelanceHub)
+- 기술 : Node.js + Express, Vanilla HTML/CSS/JS
+- 디자인 참고 : DESIGN.md (Resend 스타일 다크 에디토리얼)
+- GitHub : https://github.com/heaventaker/Vienna.git
+
+
+───────────────────────────────────────────────
+  완료된 작업
+───────────────────────────────────────────────
+
+[1] 웹사이트 틀 구성 (기본 4페이지)
+    ✓ public/index.html        — 홈/랜딩 페이지 (히어로, 피처 카드 6개, CTA)
+    ✓ public/community.html    — 커뮤니티 게시판
+    ✓ public/projects.html     — 프로젝트 공고 (6개 샘플)
+    ✓ public/freelancers.html  — 프리랜서 찾기 (6개 샘플)
+    ✓ public/css/style.css     — DESIGN.md 기반 디자인 시스템 전체 구현
+    ✓ public/js/main.js        — 햄버거 메뉴, 활성 탭 처리
+
+[2] 디자인 시스템 (DESIGN.md 기준)
+    ✓ 순수 블랙 캔버스 (#000000) + 오프화이트 텍스트 (#fcfdff)
+    ✓ Playfair Display (Domaine Display 대체) 히어로 헤드라인
+    ✓ 반투명 화이트 테두리로 깊이 표현 (드롭 섀도 없음)
+    ✓ 섹션별 Atmospheric Glow (파랑·주황·초록 radial-gradient)
+    ✓ 버튼 3종: btn-primary(흰), btn-ghost(반투명), btn-outline
+    ✓ 반응형: 데스크톱 3열 → 태블릿 2열 → 모바일 1열
+
+[3] 커뮤니티 기능 구현 (API + 프론트엔드)
+    ✓ 게시글 목록 — 실시간 카테고리 필터 + 검색 (300ms 디바운스)
+    ✓ 게시글 작성 — /community/write 폼 → POST /api/posts
+    ✓ 게시글 상세 — /community/post?id=N, 조회수 자동 증가
+    ✓ 게시글 좋아요 — localStorage로 중복 방지
+    ✓ 댓글 작성 — POST /api/posts/:id/comments
+    ✓ 댓글 좋아요 — localStorage로 중복 방지
+    ✓ 시드 데이터 5개 게시글 + 9개 댓글 내장
+
+    API 엔드포인트:
+      GET    /api/posts                           게시글 목록 (필터/검색)
+      POST   /api/posts                           게시글 작성
+      GET    /api/posts/:id                       게시글 상세
+      POST   /api/posts/:id/like                  게시글 좋아요
+      POST   /api/posts/:id/comments              댓글 작성
+      POST   /api/posts/:id/comments/:cid/like    댓글 좋아요
+      DELETE /api/posts/:id                       게시글 삭제
+
+[4] 배포 설정
+    ✓ vercel.json 생성 (@vercel/node, 전체 라우팅 server.js)
+    ✓ server.js — Vercel 서버리스 호환 (module.exports = app)
+    ✓ .gitignore 생성 (node_modules, .env, .vercel 제외)
+    ✓ Git 초기화 및 초기 커밋 (commit: 02a365e)
+    ✓ GitHub 푸시 완료 (main 브랜치)
+
+
+───────────────────────────────────────────────
+  파일 구조
+───────────────────────────────────────────────
+
+웹사이트/
+├── server.js                   Express 서버 + API (포트 3000)
+├── package.json
+├── vercel.json                 Vercel 배포 설정
+├── .gitignore
+└── public/
+    ├── index.html              홈 (/)
+    ├── community.html          커뮤니티 (/community)
+    ├── community-post.html     게시글 상세 (/community/post?id=N)
+    ├── community-write.html    글 작성 (/community/write)
+    ├── projects.html           프로젝트 (/projects)
+    ├── freelancers.html        프리랜서 찾기 (/freelancers)
+    ├── css/
+    │   └── style.css           디자인 시스템
+    └── js/
+        ├── main.js             공통 (햄버거 메뉴)
+        ├── community.js        게시글 목록 + 검색 + 필터
+        ├── community-post.js   게시글 상세 + 댓글 + 좋아요
+        └── community-write.js  글 작성 폼
+
+
+───────────────────────────────────────────────
+  남은 작업 (선택)
+───────────────────────────────────────────────
+
+□ Vercel 대시보드에서 GitHub 리포 연결 → 자동 배포 활성화
+  → https://vercel.com/new → Import heaventaker/Vienna
+
+□ 데이터 영속성 — 현재 인메모리 저장소 (서버 재시작 시 초기화)
+  필요 시: MongoDB Atlas 또는 PlanetScale(MySQL) 연동 가능
+
+□ 프로젝트/프리랜서 페이지도 동적 API화
+
+□ 로그인/회원가입 기능 (현재 UI만 존재)
+
+
+───────────────────────────────────────────────
+  로컬 실행 방법
+───────────────────────────────────────────────
+
+  npm start          → node server.js (포트 3000)
+  npm run dev        → nodemon (파일 변경 시 자동 재시작)
+
+===================================================

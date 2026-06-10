@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>비엔나 존 — FreelanceHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { overflow: hidden; }
+
+    .vz-layout {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      height: calc(100vh - 64px);
+      overflow: hidden;
+    }
+
+    /* ── Map ── */
+    #map { height: 100%; z-index: 1; }
+
+    /* ── Sidebar ── */
+    .vz-sidebar {
+      height: 100%;
+      overflow-y: auto;
+      background: var(--surface-deep);
+      border-left: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+    }
+    .vz-sidebar-head {
+      padding: var(--sp-xl) var(--sp-xl) var(--sp-md);
+      border-bottom: 1px solid var(--hairline);
+      position: sticky;
+      top: 0;
+      background: var(--surface-deep);
+      z-index: 2;
+    }
+    .vz-sidebar-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+      margin-bottom: var(--sp-sm);
+    }
+    .vz-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      background: rgba(255,128,31,0.15);
+      color: var(--accent-orange);
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: var(--r-full);
+      border: 1px solid rgba(255,128,31,0.3);
+    }
+    .vz-count-label {
+      font-size: 12px;
+      color: var(--ash);
+    }
+    .vz-count-label strong { color: var(--ink); }
+    .vz-sidebar-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .vz-sidebar-desc {
+      font-size: 13px;
+      color: var(--ash);
+      line-height: 1.5;
+    }
+
+    /* ── District filter pills ── */
+    .vz-district-bar {
+      padding: var(--sp-md) var(--sp-xl);
+      border-bottom: 1px solid var(--hairline);
+      position: sticky;
+      top: 119px;
+      background: var(--surface-deep);
+      z-index: 2;
+      overflow-x: auto;
+      display: flex;
+      gap: 6px;
+      scrollbar-width: none;
+    }
+    .vz-district-bar::-webkit-scrollbar { display: none; }
+    .vz-dpill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      background: transparent;
+      color: var(--charcoal);
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: var(--r-full);
+      border: 1px solid var(--hairline-strong);
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .vz-dpill:hover { background: var(--surface-card); color: var(--ink); }
+    .vz-dpill.active {
+      background: var(--accent-orange);
+      color: #000;
+      border-color: var(--accent-orange);
+      font-weight: 600;
+    }
+
+    /* ── Search ── */
+    .vz-search {
+      padding: var(--sp-sm) var(--sp-xl) var(--sp-md);
+      border-bottom: 1px solid var(--hairline);
+      position: sticky;
+      top: 171px;
+      background: var(--surface-deep);
+      z-index: 2;
+    }
+    .vz-search input {
+      width: 100%;
+      background: var(--surface-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-md);
+      padding: 8px 12px 8px 34px;
+      color: var(--ink);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888e90' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 10px center;
+    }
+    .vz-search input::placeholder { color: var(--ash); }
+    .vz-search input:focus { border-color: var(--accent-orange); }
+
+    /* ── Cafe cards ── */
+    .vz-cafe-list {
+      flex: 1;
+      padding: var(--sp-md);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vz-cafe-card {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: var(--sp-md) var(--sp-lg);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 0 var(--sp-md);
+      align-items: start;
+    }
+    .vz-cafe-card:hover { background: var(--surface-elevated); border-color: var(--hairline-strong); }
+    .vz-cafe-card.selected { border-color: var(--accent-orange); background: var(--surface-elevated); }
+
+    .vz-cafe-num {
+      width: 28px;
+      height: 28px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--charcoal);
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .vz-cafe-card.selected .vz-cafe-num,
+    .vz-cafe-card:hover .vz-cafe-num {
+      background: var(--accent-orange);
+      color: #000;
+      border-color: var(--accent-orange);
+    }
+
+    .vz-cafe-body {}
+    .vz-cafe-toprow {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+      margin-bottom: 2px;
+    }
+    .vz-cafe-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .vz-open-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .vz-open-dot.open { background: var(--accent-green); box-shadow: 0 0 4px rgba(17,255,153,0.5); }
+    .vz-open-dot.closed { background: var(--stone); }
+    .vz-open-label { font-size: 11px; font-weight: 500; }
+    .vz-open-label.open { color: var(--accent-green); }
+    .vz-open-label.closed { color: var(--ash); }
+
+    .vz-cafe-district { font-size: 11px; color: var(--accent-orange); font-weight: 500; margin-bottom: 4px; }
+    .vz-cafe-addr { font-size: 12px; color: var(--charcoal); margin-bottom: 6px; line-height: 1.4; }
+    .vz-cafe-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-bottom: 6px;
+    }
+    .vz-chip {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: var(--r-full);
+      background: var(--surface-elevated);
+      color: var(--charcoal);
+      border: 1px solid var(--hairline-strong);
+    }
+    .vz-cafe-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+    }
+    .vz-cafe-hours { font-size: 11px; color: var(--ash); }
+    .vz-cafe-seats { font-size: 11px; color: var(--mute); }
+
+    .vz-empty {
+      grid-column: 1 / -1;
+      padding: var(--sp-xxxl) var(--sp-xl);
+      text-align: center;
+      color: var(--ash);
+      font-size: 14px;
+    }
+
+    /* ── Leaflet overrides ── */
+    .leaflet-popup-content-wrapper {
+      background: #ffffff !important;
+      border: none !important;
+      border-radius: 12px !important;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.18) !important;
+      color: #111 !important;
+    }
+    .leaflet-popup-tip { background: #ffffff !important; }
+    .leaflet-popup-close-button { color: #999 !important; top: 8px !important; right: 10px !important; font-size: 18px !important; }
+    .leaflet-popup-content { margin: 14px 16px !important; font-family: 'Inter', sans-serif !important; min-width: 210px; }
+
+    .popup-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #ff801f; color: #fff; font-size: 11px; font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .popup-name { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 3px; }
+    .popup-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .popup-district { font-size: 11px; color: #ff801f; font-weight: 600; }
+    .popup-sep { color: #ccc; font-size: 10px; }
+    .popup-status-open { font-size: 11px; color: #0a9c5a; font-weight: 600; }
+    .popup-status-closed { font-size: 11px; color: #999; }
+    .popup-addr { font-size: 12px; color: #555; margin-bottom: 8px; line-height: 1.4; }
+    .popup-info-row { display: flex; gap: 12px; margin-bottom: 8px; font-size: 12px; color: #777; }
+    .popup-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .popup-chip {
+      font-size: 10px; padding: 2px 7px;
+      border-radius: 999px;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      color: #555;
+    }
+
+    .leaflet-control-zoom a {
+      background: #fff !important; color: #333 !important;
+      border-color: #ccc !important;
+    }
+    .leaflet-control-zoom a:hover { background: #f5f5f5 !important; }
+    .leaflet-control-attribution {
+      background: rgba(255,255,255,0.75) !important;
+      color: #888 !important; font-size: 10px !important;
+    }
+    .leaflet-control-attribution a { color: #666 !important; }
+
+    /* ── Fit button ── */
+    .vz-fit-btn {
+      position: absolute;
+      bottom: 32px;
+      left: 12px;
+      z-index: 400;
+      background: #fff;
+      border: 1px solid #ccc;
+      color: #333;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      transition: background 0.15s;
+    }
+    .vz-fit-btn:hover { background: #f5f5f5; }
+
+    @media (max-width: 768px) {
+      body { overflow: auto; }
+      .vz-layout { grid-template-columns: 1fr; grid-template-rows: 50vh auto; height: auto; overflow: visible; }
+      #map { height: 50vh; }
+      .vz-sidebar { height: auto; max-height: none; overflow-y: visible; }
+      .vz-district-bar, .vz-search { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">FreelanceHub</a>
+      <ul class="nav-links">
+        <li><a href="/community">커뮤니티</a></li>
+        <li><a href="/projects">프로젝트</a></li>
+        <li><a href="/freelancers">프리랜서 찾기</a></li>
+        <li><a href="/vienna-zone" class="active">비엔나 존</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="#" class="nav-signin">로그인</a>
+        <a href="#" class="btn-primary">가입하기</a>
+      </div>
+      <button class="nav-hamburger" id="navHamburger" aria-label="메뉴 열기">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav">
+    <a href="/community">커뮤니티</a>
+    <a href="/projects">프로젝트</a>
+    <a href="/freelancers">프리랜서 찾기</a>
+    <a href="/vienna-zone">비엔나 존</a>
+    <div class="mobile-nav-actions">
+      <a href="#" class="btn-ghost" style="justify-content:center">로그인</a>
+      <a href="#" class="btn-primary" style="justify-content:center">가입하기</a>
+    </div>
+  </div>
+
+  <div class="vz-layout">
+    <div id="map">
+      <button class="vz-fit-btn" id="fitBtn">⊙ 전체 보기</button>
+    </div>
+
+    <aside class="vz-sidebar">
+      <div class="vz-sidebar-head">
+        <div class="vz-sidebar-eyebrow">
+          <span class="vz-badge">☕ 비엔나 존</span>
+          <span class="vz-count-label" id="countLabel">서울 <strong>12</strong>곳</span>
+        </div>
+        <div class="vz-sidebar-title">제휴 카페</div>
+        <div class="vz-sidebar-desc">FreelanceHub 회원이라면 제휴 카페를 업무 공간으로 자유롭게 이용하세요. 카페는 단골 손님을, 프리랜서는 아늑한 자리를.</div>
+      </div>
+
+      <div class="vz-district-bar" id="districtBar"></div>
+
+      <div class="vz-search">
+        <input type="text" id="searchInput" placeholder="카페 이름, 주소로 검색..." />
+      </div>
+
+      <div class="vz-cafe-list" id="cafeList"></div>
+    </aside>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    const CAFES = [
+      {
+        id: 1,
+        name: '커피낙원',
+        district: '마포구',
+        neighborhood: '홍대',
+        address: '서울 마포구 어울마당로 65',
+        lat: 37.5577, lng: 126.9241,
+        hours: '09:00 – 22:00',
+        seats: 18,
+        amenities: ['WiFi', '콘센트', '개인 사물함', '프린터'],
+        tel: '02-325-1001',
+      },
+      {
+        id: 2,
+        name: '워크브루 라운지',
+        district: '강남구',
+        neighborhood: '역삼',
+        address: '서울 강남구 테헤란로 142',
+        lat: 37.5000, lng: 127.0330,
+        hours: '08:00 – 23:00',
+        seats: 24,
+        amenities: ['WiFi', '콘센트', '미팅룸', '화이트보드'],
+        tel: '02-556-2002',
+      },
+      {
+        id: 3,
+        name: '언더스코어 카페',
+        district: '성동구',
+        neighborhood: '성수',
+        address: '서울 성동구 성수일로 89',
+        lat: 37.5443, lng: 127.0557,
+        hours: '10:00 – 21:00',
+        seats: 16,
+        amenities: ['WiFi', '콘센트', '화이트보드', '테라스'],
+        tel: '02-462-3003',
+      },
+      {
+        id: 4,
+        name: '을지로 타이핑룸',
+        district: '중구',
+        neighborhood: '을지로',
+        address: '서울 중구 을지로 158',
+        lat: 37.5663, lng: 126.9905,
+        hours: '09:00 – 21:00',
+        seats: 20,
+        amenities: ['WiFi', '콘센트', '프린터', '스캐너'],
+        tel: '02-774-4004',
+      },
+      {
+        id: 5,
+        name: '블루라인 카페',
+        district: '용산구',
+        neighborhood: '한남',
+        address: '서울 용산구 한남대로27길 8',
+        lat: 37.5346, lng: 126.9990,
+        hours: '09:00 – 22:00',
+        seats: 14,
+        amenities: ['WiFi', '콘센트', '조용한 구역'],
+        tel: '02-790-5005',
+      },
+      {
+        id: 6,
+        name: '포커스 커피',
+        district: '서대문구',
+        neighborhood: '신촌',
+        address: '서울 서대문구 신촌로 107',
+        lat: 37.5561, lng: 126.9368,
+        hours: '08:30 – 22:00',
+        seats: 22,
+        amenities: ['WiFi', '콘센트', '24시간 음료'],
+        tel: '02-313-6006',
+      },
+      {
+        id: 7,
+        name: '프레임워크 카페',
+        district: '광진구',
+        neighborhood: '건대',
+        address: '서울 광진구 능동로 216',
+        lat: 37.5403, lng: 127.0700,
+        hours: '09:00 – 22:00',
+        seats: 18,
+        amenities: ['WiFi', '콘센트', '개인 부스'],
+        tel: '02-453-7007',
+      },
+      {
+        id: 8,
+        name: '스트림 커피',
+        district: '마포구',
+        neighborhood: '합정',
+        address: '서울 마포구 합정동 362-5',
+        lat: 37.5495, lng: 126.9139,
+        hours: '10:00 – 21:00',
+        seats: 12,
+        amenities: ['WiFi', '콘센트'],
+        tel: '02-325-8008',
+      },
+      {
+        id: 9,
+        name: '베이스캠프 카페',
+        district: '용산구',
+        neighborhood: '이태원',
+        address: '서울 용산구 이태원로 187',
+        lat: 37.5339, lng: 126.9939,
+        hours: '09:00 – 23:00',
+        seats: 20,
+        amenities: ['WiFi', '콘센트', '미팅룸', '화이트보드'],
+        tel: '02-749-9009',
+      },
+      {
+        id: 10,
+        name: '어사일럼 서울',
+        district: '성동구',
+        neighborhood: '서울숲',
+        address: '서울 성동구 서울숲2길 44',
+        lat: 37.5477, lng: 127.0374,
+        hours: '09:00 – 21:00',
+        seats: 16,
+        amenities: ['WiFi', '콘센트', '테라스', '자전거 보관'],
+        tel: '02-462-1010',
+      },
+      {
+        id: 11,
+        name: '딥워크 커피',
+        district: '종로구',
+        neighborhood: '인사동',
+        address: '서울 종로구 인사동길 35',
+        lat: 37.5726, lng: 126.9851,
+        hours: '08:00 – 22:00',
+        seats: 26,
+        amenities: ['WiFi', '콘센트', '프린터', '조용한 구역'],
+        tel: '02-737-1111',
+      },
+      {
+        id: 12,
+        name: '라운지 스튜디오',
+        district: '마포구',
+        neighborhood: '연남',
+        address: '서울 마포구 연남동 228-13',
+        lat: 37.5625, lng: 126.9229,
+        hours: '10:00 – 22:00',
+        seats: 14,
+        amenities: ['WiFi', '콘센트', '개인 사물함'],
+        tel: '02-325-1212',
+      },
+    ];
+
+    /* ── Helpers ── */
+    function isOpen(hoursStr) {
+      try {
+        const [openStr, closeStr] = hoursStr.split('–').map(s => s.trim());
+        const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
+        const now = new Date();
+        const cur = now.getHours() * 60 + now.getMinutes();
+        return cur >= toMin(openStr) && cur < toMin(closeStr);
+      } catch { return false; }
+    }
+
+    const DISTRICTS = ['전체', ...new Set(CAFES.map(c => c.district))];
+
+    /* ── Map init ── */
+    const map = L.map('map', { zoomControl: true }).setView([37.5430, 126.9900], 12);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',
+      maxZoom: 19,
+    }).addTo(map);
+
+    /* ── Marker icons ── */
+    function makeIcon(num, selected) {
+      const size = selected ? 34 : 28;
+      const bg   = selected ? '#fcfdff' : '#ff801f';
+      const ring = selected ? 'border:2px solid #ff801f;box-shadow:0 0 0 4px rgba(255,128,31,0.25),0 3px 10px rgba(0,0,0,0.6)'
+                            : 'border:2px solid rgba(0,0,0,0.5);box-shadow:0 2px 8px rgba(0,0,0,0.55)';
+      const fs   = size < 32 ? 11 : 12;
+      return L.divIcon({
+        html: `<div style="width:${size}px;height:${size}px;background:${bg};border-radius:50%;display:flex;align-items:center;justify-content:center;color:#000;font-weight:700;font-size:${fs}px;font-family:Inter,sans-serif;${ring};">${num}</div>`,
+        iconSize:  [size, size],
+        iconAnchor: [size / 2, size / 2],
+        popupAnchor: [0, -(size / 2 + 10)],
+        className: '',
+      });
+    }
+
+    /* ── Popup html ── */
+    function popupHtml(c) {
+      const open = isOpen(c.hours);
+      const chips = c.amenities.map(a => `<span class="popup-chip">${a}</span>`).join('');
+      return `
+        <div class="popup-num">${CAFES.indexOf(c) + 1}</div>
+        <div class="popup-name">${c.name}</div>
+        <div class="popup-meta">
+          <span class="popup-district">${c.district} · ${c.neighborhood}</span>
+          <span class="popup-sep">·</span>
+          ${open
+            ? '<span class="popup-status-open">● 영업 중</span>'
+            : '<span class="popup-status-closed">○ 영업 종료</span>'}
+        </div>
+        <div class="popup-addr">${c.address}</div>
+        <div class="popup-info-row">
+          <span>🕐 ${c.hours}</span>
+          <span>💺 ${c.seats}석</span>
+          <span>📞 ${c.tel}</span>
+        </div>
+        <div class="popup-chips">${chips}</div>
+      `;
+    }
+
+    /* ── State ── */
+    const markers = {};
+    let selectedId   = null;
+    let activeDistrict = '전체';
+
+    /* ── Select cafe ── */
+    function selectCafe(id) {
+      if (selectedId !== null && markers[selectedId]) {
+        const prevNum = CAFES.findIndex(c => c.id === selectedId) + 1;
+        markers[selectedId].setIcon(makeIcon(prevNum, false));
+        const prev = document.querySelector(`.vz-cafe-card[data-id="${selectedId}"]`);
+        if (prev) prev.classList.remove('selected');
+      }
+      selectedId = id;
+      const num = CAFES.findIndex(c => c.id === id) + 1;
+      markers[id].setIcon(makeIcon(num, true));
+      markers[id].openPopup();
+      map.panTo(markers[id].getLatLng(), { animate: true, duration: 0.4 });
+      const card = document.querySelector(`.vz-cafe-card[data-id="${id}"]`);
+      if (card) {
+        card.classList.add('selected');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    /* ── Fit visible ── */
+    function fitVisible(ids) {
+      if (ids.length === 0) return;
+      if (ids.length === 1) {
+        map.setView(markers[ids[0]].getLatLng(), 15, { animate: true });
+        return;
+      }
+      map.fitBounds(L.latLngBounds(ids.map(id => markers[id].getLatLng())), {
+        padding: [48, 48], maxZoom: 15, animate: true,
+      });
+    }
+
+    function fitAll() {
+      fitVisible(CAFES.map(c => c.id));
+    }
+
+    /* ── Apply filters ── */
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = CAFES.filter(c => {
+        const matchDist = activeDistrict === '전체' || c.district === activeDistrict;
+        const matchQ = !q || c.name.toLowerCase().includes(q)
+          || c.district.toLowerCase().includes(q)
+          || c.neighborhood.toLowerCase().includes(q)
+          || c.address.toLowerCase().includes(q);
+        return matchDist && matchQ;
+      });
+
+      CAFES.forEach(c => {
+        const visible = filtered.some(f => f.id === c.id);
+        if (visible && !map.hasLayer(markers[c.id])) markers[c.id].addTo(map);
+        if (!visible && map.hasLayer(markers[c.id]))  markers[c.id].remove();
+      });
+
+      // close popup if selected cafe is now hidden
+      if (selectedId !== null && !filtered.some(c => c.id === selectedId)) {
+        markers[selectedId].closePopup();
+        selectedId = null;
+      }
+
+      renderCards(filtered);
+      if (filtered.length > 0) fitVisible(filtered.map(c => c.id));
+
+      const label = document.getElementById('countLabel');
+      label.innerHTML = activeDistrict === '전체'
+        ? `서울 <strong>${filtered.length}</strong>곳`
+        : `${activeDistrict} <strong>${filtered.length}</strong>곳`;
+    }
+
+    /* ── Render cards ── */
+    function renderCards(list) {
+      const cafeList = document.getElementById('cafeList');
+      cafeList.innerHTML = '';
+      if (list.length === 0) {
+        cafeList.innerHTML = '<div class="vz-empty">조건에 맞는 카페가 없습니다.</div>';
+        return;
+      }
+      list.forEach(c => {
+        const num  = CAFES.indexOf(c) + 1;
+        const open = isOpen(c.hours);
+        const card = document.createElement('div');
+        card.className = 'vz-cafe-card' + (c.id === selectedId ? ' selected' : '');
+        card.dataset.id = c.id;
+        card.innerHTML = `
+          <div class="vz-cafe-num">${num}</div>
+          <div class="vz-cafe-body">
+            <div class="vz-cafe-toprow">
+              <span class="vz-cafe-name">${c.name}</span>
+              <span class="vz-open-dot ${open ? 'open' : 'closed'}"></span>
+              <span class="vz-open-label ${open ? 'open' : 'closed'}">${open ? '영업 중' : '영업 종료'}</span>
+            </div>
+            <div class="vz-cafe-district">${c.district} · ${c.neighborhood}</div>
+            <div class="vz-cafe-addr">${c.address}</div>
+            <div class="vz-cafe-chips">${c.amenities.map(a => `<span class="vz-chip">${a}</span>`).join('')}</div>
+            <div class="vz-cafe-footer">
+              <span class="vz-cafe-hours">🕐 ${c.hours}</span>
+              <span class="vz-cafe-seats">💺 ${c.seats}석</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => selectCafe(c.id));
+        cafeList.appendChild(card);
+      });
+    }
+
+    /* ── Build markers ── */
+    CAFES.forEach((c, i) => {
+      const m = L.marker([c.lat, c.lng], { icon: makeIcon(i + 1, false) })
+        .addTo(map)
+        .bindPopup(popupHtml(c), { maxWidth: 260 });
+      m.on('click', () => selectCafe(c.id));
+      markers[c.id] = m;
+    });
+
+    renderCards(CAFES);
+    fitAll();
+
+    /* ── District pills ── */
+    const bar = document.getElementById('districtBar');
+    DISTRICTS.forEach(d => {
+      const btn = document.createElement('button');
+      btn.className = 'vz-dpill' + (d === '전체' ? ' active' : '');
+      btn.textContent = d;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.vz-dpill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        activeDistrict = d;
+        applyFilters();
+      });
+      bar.appendChild(btn);
+    });
+
+    /* ── Search ── */
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(applyFilters, 200);
+    });
+
+    /* ── Fit button ── */
+    document.getElementById('fitBtn').addEventListener('click', () => {
+      const visible = CAFES.filter(c => map.hasLayer(markers[c.id])).map(c => c.id);
+      fitVisible(visible.length > 0 ? visible : CAFES.map(c => c.id));
+    });
+  </script>
+</body>
+</html>
